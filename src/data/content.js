@@ -8,6 +8,7 @@ export const profile = {
   email: 'akhilrajvelliyencherry@gmail.com',
   linkedin: 'https://linkedin.com/in/akhil-raj-v-665087221',
   cv: '/Akhil-Raj-V-CV.pdf',
+  whatsapp: 'https://wa.me/919745419338?text=' + encodeURIComponent('Hi Akhil, I found your portfolio and would like to connect.'),
   portrait: '/images/portrait.jpg', // drop a photo here; a monogram shows until then
 }
 

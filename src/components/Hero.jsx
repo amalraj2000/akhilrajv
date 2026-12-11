@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ArrowDownRight, MapPin, PackageCheck, ArrowRight } from 'lucide-react'
-import { Button, Counter } from './ui'
+import { Button, Counter, Tilt } from './ui'
 import { hero, profile, stats } from '../data/content'
 
 function Portrait() {
@@ -8,36 +8,46 @@ function Portrait() {
   return failed ? (
     <div className="grid h-full w-full place-items-center bg-sand font-display text-7xl text-moss" role="img" aria-label="Portrait placeholder for Akhil Raj V">{profile.monogram}</div>
   ) : (
-    <img src={profile.portrait} alt={`Portrait of ${profile.name}`} onError={() => setFailed(true)} className="h-full w-full object-cover" />
+    <img src={profile.portrait} alt={`Portrait of ${profile.name}`} onError={() => setFailed(true)} className="h-full w-full object-cover object-top" />
   )
 }
 
-const steps = ['GRN', 'Put-away', 'Cycle count', 'Reconcile', 'Dispatch']
+const steps = [
+  ['GRN', 'Verify inbound goods against purchase orders and record the goods receipt.'],
+  ['Put-away', 'Move received stock to its storage location and update the system.'],
+  ['Cycle count', 'Count physical stock on a rolling basis instead of waiting for a full stock-take.'],
+  ['Reconcile', 'Compare physical counts with ERP records and investigate variances.'],
+  ['Dispatch', 'Coordinate outbound issues and keep stock movements accurate.'],
+]
 
 function Visual() {
+  const [step, setStep] = useState(0)
   return (
-    <div className="relative mx-auto w-full max-w-xl pb-10 pr-0 md:pr-6">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-ink">
+    <div className="relative mx-auto w-full max-w-xl pr-0 md:pr-6">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-night">
         <img src="/images/warehouse-floor.jpg" alt="Overhead view of a warehouse with racked inventory" className="absolute inset-0 h-full w-full object-cover opacity-80" fetchPriority="high" />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent to-ink/20" />
-        <p className="absolute left-5 top-5 rounded-full bg-paper/90 px-3 py-1 font-mono text-[11px] uppercase tracking-widest text-ink">Warehouse floor</p>
+        <div className="absolute inset-0 bg-gradient-to-t from-night/80 via-transparent to-night/20" />
+        <p className="absolute left-5 top-5 rounded-full bg-snow/90 px-3 py-1 font-mono text-[11px] uppercase tracking-widest text-night">Warehouse floor</p>
         {/* workflow path */}
-        <svg className="absolute inset-x-0 bottom-24 w-full" viewBox="0 0 400 40" fill="none" aria-hidden="true">
-          <path d="M20 20 H380" stroke="#f6f2ea" strokeOpacity=".7" strokeWidth="1.5" className="flow" />
-          {[20, 110, 200, 290, 380].map((x) => <circle key={x} cx={x} cy="20" r="5" fill="#8fb59d" stroke="#f6f2ea" strokeWidth="1.5" />)}
+        <svg className="absolute inset-x-0 bottom-[8.5rem] w-full" viewBox="0 0 400 40" fill="none" aria-hidden="true">
+          <path d="M20 20 H380" stroke="#faf5f3" strokeOpacity=".7" strokeWidth="1.5" className="flow" />
+          {[20, 110, 200, 290, 380].map((x) => <circle key={x} cx={x} cy="20" r="5" fill="#ff6b6b" className={x === [20,110,200,290,380][step] ? "pulse-dot" : ""} stroke="#faf5f3" strokeWidth="1.5" />)}
         </svg>
-        <ol className="absolute inset-x-4 bottom-12 flex justify-between font-mono text-[10px] uppercase tracking-wider text-paper/90">
-          {steps.map((s) => <li key={s}>{s}</li>)}
+        <ol className="absolute inset-x-2 bottom-[4.5rem] flex justify-between sm:inset-x-3 font-mono text-[10px] uppercase tracking-wider">
+          {steps.map(([s], i) => (
+            <li key={s}><button onClick={() => setStep(i)} onMouseEnter={() => setStep(i)} aria-pressed={step === i} className={`whitespace-nowrap rounded-full px-1.5 py-1 text-[9px] transition-colors sm:px-2 sm:text-[10px] ${step === i ? 'bg-snow text-night' : 'text-snow/90 hover:bg-snow/20'}`}>{s}</button></li>
+          ))}
         </ol>
+        <p key={step} aria-live="polite" className="absolute inset-x-4 bottom-4 rounded-xl bg-night/70 p-3 text-xs leading-snug text-snow backdrop-blur" style={{ animation: 'rise .4s ease both' }}>{steps[step][1]}</p>
       </div>
 
       {/* portrait */}
-      <div className="floaty absolute -left-2 top-1/4 hidden h-36 w-28 overflow-hidden rounded-2xl border-4 border-paper shadow-xl sm:block md:-left-8 md:h-44 md:w-36">
+      <div className="floaty absolute -left-2 top-[11%] h-56 w-44 overflow-hidden rounded-2xl border-4 border-paper shadow-xl sm:h-64 sm:w-48 md:-left-12 md:h-80 md:w-64">
         <Portrait />
       </div>
 
       {/* reconciliation card (illustrative, no figures) */}
-      <div className="absolute -bottom-0 right-0 w-64 rounded-2xl border border-ink/10 bg-paper p-4 shadow-2xl md:w-72">
+      <div className="relative mt-4 w-full rounded-2xl sm:absolute sm:right-2 sm:top-14 sm:mt-0 sm:w-56 border border-ink/10 bg-paper p-4 shadow-2xl md:-right-6 md:w-64">
         <div className="flex items-center justify-between">
           <p className="text-sm font-medium">Stock reconciliation</p>
           <PackageCheck size={18} className="text-moss" aria-hidden="true" />
@@ -64,7 +74,8 @@ export default function Hero() {
         <div>
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-moss">{hero.eyebrow}</p>
           <h1 className="mt-6 font-display text-[3.4rem] leading-[0.96] tracking-tight sm:text-7xl xl:text-[6.5rem]">
-            {hero.headline[0]} <em className="text-moss">{hero.headline[1]}</em>
+            {hero.headline[0].split(' ').map((w, i) => <span key={i} className="word"><span style={{ '--w': `${i * 90}ms` }}>{w}&nbsp;</span></span>)}
+            {hero.headline[1].split(' ').map((w, i) => <em key={i} className="word text-moss"><span style={{ '--w': `${(i + 4) * 90}ms` }}>{w}&nbsp;</span></em>)}
           </h1>
           <p className="mt-8 max-w-xl text-lg leading-relaxed text-muted">{hero.text}</p>
           <div className="mt-10 flex flex-wrap gap-3">
@@ -73,7 +84,7 @@ export default function Hero() {
           </div>
           <p className="mt-8 flex items-center gap-2 text-sm text-muted"><MapPin size={15} className="text-moss" aria-hidden="true" />Based in Calicut, Kerala, India</p>
         </div>
-        <Visual />
+        <Tilt max={6}><Visual /></Tilt>
       </div>
 
       <div className="border-y border-ink/10 bg-sand/50">

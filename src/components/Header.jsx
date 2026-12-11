@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Menu, X, Download } from 'lucide-react'
 import { nav, profile } from '../data/content'
+import { useActiveSection, ThemeToggle } from './ui'
 
 export default function Header() {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const active = useActiveSection(nav.map(([, h]) => h.slice(1)))
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 20)
     on(); window.addEventListener('scroll', on, { passive: true })
@@ -19,10 +21,11 @@ export default function Header() {
         </a>
         <ul className="hidden items-center gap-8 text-sm lg:flex">
           {nav.map(([l, h]) => (
-            <li key={h}><a href={h} className="relative py-1 text-ink/70 transition-colors hover:text-ink after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-moss after:transition-transform hover:after:scale-x-100">{l}</a></li>
+            <li key={h}><a href={h} aria-current={active === h.slice(1) ? 'true' : undefined} className={`relative py-1 transition-colors hover:text-ink after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:bg-moss after:transition-transform hover:after:scale-x-100 ${active === h.slice(1) ? 'text-ink after:scale-x-100' : 'text-ink/70 after:scale-x-0'}`}>{l}</a></li>
           ))}
         </ul>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <ThemeToggle />
           <a href={profile.cv} download className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-moss">
             <Download size={15} aria-hidden="true" /><span>Download CV</span>
           </a>
